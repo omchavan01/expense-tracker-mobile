@@ -173,6 +173,14 @@ module.exports = {
           info: "rgb(var(--color-indicator-info)/<alpha-value>)",
           error: "rgb(var(--color-indicator-error)/<alpha-value>)",
         },
+        tabBar: {
+          background: "rgb(var(--color-tab-bar-background)/<alpha-value>)",
+          border: "rgb(var(--color-tab-bar-border)/<alpha-value>)",
+        },
+        tabIcon: {
+          active: "rgb(var(--color-tab-icon-active)/<alpha-value>)",
+          inactive: "rgb(var(--color-tab-icon-inactive)/<alpha-value>)",
+        },
       },
       fontFamily: {
         jakarta: ["var(--font-plus-jakarta-sans)"],

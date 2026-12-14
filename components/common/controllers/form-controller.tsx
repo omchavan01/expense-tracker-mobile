@@ -122,9 +122,9 @@ const FormController = <T extends Record<string, any>>({
               <FormControlErrorIcon
                 as={AlertCircleIcon}
                 size="sm"
-                style={{ marginTop: 2, marginRight: 3 }}
+                className="mr-1 mt-1"
               />
-              <FormControlErrorText className="flex-1 flex-shrink leading-tight">
+              <FormControlErrorText className="flex-1 flex-shrink">
                 {fieldState.error?.message}
               </FormControlErrorText>
             </FormControlError>

@@ -154,6 +154,12 @@ export const config = {
     "--color-indicator-primary": "159 103 255",
     "--color-indicator-info": "75 200 188",
     "--color-indicator-error": "239 68 68",
+
+    /* ----------------------------------- TAB BAR ----------------------------------- */
+    "--color-tab-bar-background": "255 255 255",
+    "--color-tab-bar-border": "239 239 254",
+    "--color-tab-icon-active": "0 0 0",
+    "--color-tab-icon-inactive": "134 134 134",
   }),
 
   dark: vars({
@@ -308,5 +314,11 @@ export const config = {
     "--color-indicator-primary": "139 61 255",
     "--color-indicator-info": "45 212 191",
     "--color-indicator-error": "239 68 68",
+
+    /* ----------------------------------- TAB BAR ----------------------------------- */
+    "--color-tab-bar-background": "0 0 0",
+    "--color-tab-bar-border": "24 23 25",
+    "--color-tab-icon-active": "255 255 255",
+    "--color-tab-icon-inactive": "158 158 158",
   }),
 };

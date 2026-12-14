@@ -1,10 +1,11 @@
-import { StatusBar, Text, View } from "react-native";
+import { StatusBar, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import LottieView from "lottie-react-native";
 
 import AuthAnimation from "@/assets/images/auth-animation.json";
 import { Button, ButtonText } from "@/components/ui/button";
+import { Heading } from "@/components/ui/heading";
 import NoInternet from "@/components/common/no-internet";
 import { useHaptics } from "@/utils/lib/haptics";
 import { useNetInfo } from "@/contexts/net-info-provider";
@@ -18,9 +19,9 @@ const AuthIndex = () => {
     <SafeAreaView className="flex-1 bg-primary-950">
       <StatusBar barStyle="light-content" backgroundColor="#321A5C" />
       <View className="flex-1 items-center justify-center py-28">
-        <Text className="text-2xl font-semibold text-white">
+        <Heading size="xl" className="text-white">
           Take Control of Your Finances
-        </Text>
+        </Heading>
         <LottieView
           source={AuthAnimation}
           autoPlay
