@@ -1,179 +1,184 @@
-import { StatusBar, Pressable } from "react-native";
+import { useState } from "react";
+import { StatusBar, Pressable, Text, View } from "react-native";
 import { Tabs, useRouter } from "expo-router";
-import { useNavigationState } from "@react-navigation/native";
-import type { BottomTabBarButtonProps } from "@react-navigation/bottom-tabs";
+import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { cssInterop } from "nativewind";
 import {
   ChartNoAxesCombined,
   Landmark,
   LayoutDashboard,
   Settings,
+  Plus,
 } from "lucide-react-native";
+
 import { useTheme } from "@/contexts/theme-provider";
 import { ThemeEnum } from "@/utils/enum/theme-enum";
+import AddTransactionModal from "../add-transaction";
 
-const CustomTabBarButton = ({
-  onPress,
-  children,
-  routeName,
-}: BottomTabBarButtonProps & { routeName: string }) => {
-  const navigationState = useNavigationState(state => state);
+[ChartNoAxesCombined, Landmark, LayoutDashboard, Settings].forEach(
+  IconComponent =>
+    cssInterop(IconComponent, {
+      className: { target: "style", nativeStyleToProp: { color: true } },
+    }),
+);
+
+const CustomTabBar = ({
+  state,
+  setIsModalOpen,
+}: BottomTabBarProps & {
+  setIsModalOpen: (showModal: boolean) => void;
+}) => {
   const router = useRouter();
-  const isFocused =
-    navigationState.routes[navigationState.index]?.name === routeName;
 
-  const handlePress = (
-    e: Parameters<NonNullable<BottomTabBarButtonProps["onPress"]>>[0],
-  ) => {
-    if (!isFocused) {
-      if (
-        e &&
-        typeof e === "object" &&
-        "preventDefault" in e &&
-        typeof e.preventDefault === "function"
-      ) {
-        e.preventDefault();
-      }
-      const tabRoutes: Record<string, string> = {
-        "home/index": "/(tabs)/home",
-        "transactions/index": "/(tabs)/transactions",
-        "analytics/index": "/(tabs)/analytics",
-        "settings/index": "/(tabs)/settings",
-      };
-      const targetRoute = tabRoutes[routeName];
-      if (targetRoute) {
-        router.push(targetRoute as Parameters<typeof router.push>[0]);
-      }
-    } else if (onPress) {
-      onPress(e);
+  const tabRoutes: Record<string, string> = {
+    "home/index": "/(tabs)/home",
+    "transactions/index": "/(tabs)/transactions",
+    "analytics/index": "/(tabs)/analytics",
+    "settings/index": "/(tabs)/settings",
+  };
+
+  const tabs = [
+    {
+      routeName: "home/index",
+      label: "Home",
+      Icon: LayoutDashboard,
+    },
+    {
+      routeName: "transactions/index",
+      label: "Spends",
+      Icon: Landmark,
+    },
+    {
+      routeName: "analytics/index",
+      label: "Analytics",
+      Icon: ChartNoAxesCombined,
+    },
+    {
+      routeName: "settings/index",
+      label: "Settings",
+      Icon: Settings,
+    },
+  ];
+
+  const handleTabPress = (routeName: string) => {
+    const targetRoute = tabRoutes[routeName];
+
+    if (targetRoute) {
+      router.push(targetRoute as Parameters<typeof router.push>[0]);
     }
   };
 
+  const renderTab = (
+    routeName: string,
+    label: string,
+    Icon: typeof LayoutDashboard,
+  ) => {
+    const isFocused = state.routes[state.index]?.name === routeName;
+
+    return (
+      <Pressable
+        key={routeName}
+        className="flex-1 items-center justify-center"
+        onPress={() => handleTabPress(routeName)}
+      >
+        <Icon
+          size={18}
+          strokeWidth={isFocused ? 2.5 : 2}
+          className={
+            isFocused ? "text-tabIcon-active" : "text-tabIcon-inactive"
+          }
+        />
+
+        <Text
+          className={`mt-2 text-xs ${isFocused ? "text-tabIcon-active" : "text-tabIcon-inactive"}`}
+        >
+          {label}
+        </Text>
+      </Pressable>
+    );
+  };
+
   return (
-    <Pressable
-      className="flex-1 items-center justify-center"
-      onPress={handlePress}
-    >
-      {children}
-    </Pressable>
+    <View className="h-[95px] flex-row items-center border-t border-tabBar-border bg-tabBar-background">
+      {renderTab(tabs[0].routeName, tabs[0].label, tabs[0].Icon)}
+
+      {renderTab(tabs[1].routeName, tabs[1].label, tabs[1].Icon)}
+
+      <View className="mb-4 flex-1 items-center justify-center">
+        <Pressable
+          className="size-20 items-center justify-center rounded-full bg-primary-700"
+          onPress={() => setIsModalOpen(true)}
+        >
+          <Plus color="#FFFFFF" size={40} />
+        </Pressable>
+      </View>
+
+      {renderTab(tabs[2].routeName, tabs[2].label, tabs[2].Icon)}
+
+      {renderTab(tabs[3].routeName, tabs[3].label, tabs[3].Icon)}
+    </View>
   );
 };
 
 const TabsLayout = () => {
   const { theme } = useTheme();
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
     <>
       <StatusBar
         barStyle={theme === ThemeEnum.LIGHT ? "dark-content" : "light-content"}
-        backgroundColor={theme === ThemeEnum.LIGHT ? "white" : "black"}
+        backgroundColor={theme === ThemeEnum.LIGHT ? "white" : "#111111"}
       />
+
       <SafeAreaView
         edges={["top", "left", "right"]}
         className="flex-1 bg-background-0"
       >
         <Tabs
-          screenOptions={({ route }) => ({
+          tabBar={props => (
+            <CustomTabBar {...props} setIsModalOpen={setIsModalOpen} />
+          )}
+          screenOptions={{
             headerShown: false,
-            animation: "shift",
+            animation: theme === ThemeEnum.LIGHT ? "shift" : "none",
             tabBarHideOnKeyboard: true,
-            tabBarLabelStyle: {
-              fontSize: 10,
-              marginTop: 2,
-            },
-            tabBarActiveTintColor:
-              theme === ThemeEnum.LIGHT ? "#321A5C" : "#FFF",
-            tabBarInactiveTintColor:
-              theme === ThemeEnum.LIGHT ? "#000" : "#FFF",
-            tabBarStyle: {
-              height: 90,
-              marginBottom: -10,
-              borderTopColor: theme === ThemeEnum.LIGHT ? "#EFEFFE" : "#181719",
-              backgroundColor: theme === ThemeEnum.LIGHT ? "white" : "black",
-            },
-            tabBarButton: (props: BottomTabBarButtonProps) => (
-              <CustomTabBarButton {...props} routeName={route.name} />
-            ),
-          })}
+          }}
         >
           <Tabs.Screen
             name="home/index"
             options={{
               title: "Home",
-              tabBarIcon: ({ focused }) =>
-                focused ? (
-                  <LayoutDashboard
-                    size={18}
-                    strokeWidth={2.3}
-                    color={theme === ThemeEnum.LIGHT ? "#321A5C" : "#FFF"}
-                  />
-                ) : (
-                  <LayoutDashboard
-                    size={18}
-                    color={theme === ThemeEnum.LIGHT ? "#000" : "#FFF"}
-                  />
-                ),
             }}
           />
+
           <Tabs.Screen
             name="transactions/index"
             options={{
               title: "Spends",
-              tabBarIcon: ({ focused }) =>
-                focused ? (
-                  <Landmark
-                    size={18}
-                    strokeWidth={2.3}
-                    color={theme === ThemeEnum.LIGHT ? "#321A5C" : "#FFF"}
-                  />
-                ) : (
-                  <Landmark
-                    size={18}
-                    color={theme === ThemeEnum.LIGHT ? "#000" : "#FFF"}
-                  />
-                ),
             }}
           />
+
           <Tabs.Screen
             name="analytics/index"
             options={{
               title: "Analytics",
-              tabBarIcon: ({ focused }) =>
-                focused ? (
-                  <ChartNoAxesCombined
-                    size={18}
-                    strokeWidth={2.3}
-                    color={theme === ThemeEnum.LIGHT ? "#321A5C" : "#FFF"}
-                  />
-                ) : (
-                  <ChartNoAxesCombined
-                    size={18}
-                    color={theme === ThemeEnum.LIGHT ? "#000" : "#FFF"}
-                  />
-                ),
             }}
           />
+
           <Tabs.Screen
             name="settings/index"
             options={{
               title: "Settings",
-              tabBarIcon: ({ focused }) =>
-                focused ? (
-                  <Settings
-                    size={18}
-                    strokeWidth={2.3}
-                    color={theme === ThemeEnum.LIGHT ? "#321A5C" : "#FFF"}
-                  />
-                ) : (
-                  <Settings
-                    size={18}
-                    color={theme === ThemeEnum.LIGHT ? "#000" : "#FFF"}
-                  />
-                ),
             }}
           />
         </Tabs>
       </SafeAreaView>
+      <AddTransactionModal
+        showModal={isModalOpen}
+        setShowModal={setIsModalOpen}
+      />
     </>
   );
 };

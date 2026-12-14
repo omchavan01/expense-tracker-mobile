@@ -8,9 +8,9 @@ import Header from "@/components/common/header";
 import FormController from "@/components/common/controllers/form-controller";
 import DropdownController from "@/components/common/controllers/dropdown-controller";
 import NoInternet from "@/components/common/no-internet";
+import DropdownSheet from "@/components/common/sheet/dropdown-sheet";
 import useOnboardingBasicInfo from "@/hooks/onboarding/use-basic-info";
 import { useNetInfo } from "@/contexts/net-info-provider";
-import DropdownSheet from "@/components/common/sheet/dropdown-sheet";
 
 const OnboardingBasicInfo = () => {
   const currencyBottomSheetRef = useRef<BottomSheet>(null);

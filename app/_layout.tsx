@@ -17,9 +17,7 @@ const AppContent = () => {
   return (
     <GluestackUIProvider mode={theme!}>
       <SafeAreaProvider>
-        <KeyboardProvider>
-          <Slot />
-        </KeyboardProvider>
+        <Slot />
       </SafeAreaProvider>
     </GluestackUIProvider>
   );
@@ -31,7 +29,9 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <ThemeProvider>
-            <AppContent />
+            <KeyboardProvider>
+              <AppContent />
+            </KeyboardProvider>
           </ThemeProvider>
         </AuthProvider>
       </QueryClientProvider>

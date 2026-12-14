@@ -92,7 +92,11 @@ const DateController = <T extends Record<string, any>>({
 
                 {fieldState.error && (
                   <FormControlError>
-                    <FormControlErrorIcon as={AlertCircleIcon} size="sm" />
+                    <FormControlErrorIcon
+                      as={AlertCircleIcon}
+                      size="sm"
+                      className="mr-1"
+                    />
                     <FormControlErrorText>
                       {fieldState.error?.message}
                     </FormControlErrorText>
