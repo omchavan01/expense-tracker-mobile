@@ -8,7 +8,7 @@ export default function Index() {
 
   if (loading) {
     return (
-      <Loader color="#321A5C" className="flex-1 items-center justify-center" />
+      <Loader className="flex-1 items-center justify-center text-primary-950" />
     );
   }
 

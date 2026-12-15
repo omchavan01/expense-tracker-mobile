@@ -32,7 +32,7 @@ export const AuthContext = createContext<AuthContextType | undefined>(
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const setUserData = (updates: any | null, isAuthenticated?: boolean) => {
     setUser((prev: User | null) => {
       if (!updates) return null;
@@ -46,18 +46,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       };
     });
   };
-
-  useEffect(() => {
-    loadUser();
-  }, []);
-
-  useEffect(() => {
-    setHandleTokens(() => refreshTokens());
-  }, []);
-
-  useEffect(() => {
-    setHandleLogout(() => logout());
-  }, []);
 
   const refreshTokens = async () => {
     const refreshToken = await getSecureStoreKey("refreshToken");
@@ -77,12 +65,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const loadUser = async () => {
     try {
-      setLoading(true);
       const [accessToken, refreshToken] = await Promise.all([
         getSecureStoreKey("accessToken"),
         getSecureStoreKey("refreshToken"),
       ]);
-      await setAuthTokens(accessToken!, refreshToken!);
+      if (!accessToken || !refreshToken) return;
+      await setAuthTokens(accessToken, refreshToken);
       const { data } = await axiosInstance.get("/users/info");
       setUserData(data.result.user, true);
     } catch (error) {
@@ -132,6 +120,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       router.replace("/(auth)");
     }
   };
+
+  useEffect(() => {
+    setHandleTokens(() => refreshTokens());
+  }, []);
+
+  useEffect(() => {
+    setHandleLogout(() => logout());
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadUser();
+  }, []);
 
   return (
     <AuthContext.Provider

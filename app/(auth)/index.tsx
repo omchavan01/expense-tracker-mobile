@@ -1,4 +1,4 @@
-import { StatusBar, View } from "react-native";
+import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import LottieView from "lottie-react-native";
@@ -17,7 +17,6 @@ const AuthIndex = () => {
 
   return (
     <SafeAreaView className="flex-1 bg-primary-950">
-      <StatusBar barStyle="light-content" backgroundColor="#321A5C" />
       <View className="flex-1 items-center justify-center py-28">
         <Heading size="xl" className="text-white">
           Take Control of Your Finances

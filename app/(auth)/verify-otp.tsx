@@ -97,7 +97,7 @@ const VerifyOTP = () => {
         </KeyboardAwareScrollView>
         <View className="flex w-full items-center justify-center py-10">
           <Button
-            onPress={handleSubmit(onVerifyOTP)}
+            onPress={() => handleSubmit(onVerifyOTP)()}
             variant="solid"
             size="xl"
             className="w-[75%] rounded-full bg-primary-600"
