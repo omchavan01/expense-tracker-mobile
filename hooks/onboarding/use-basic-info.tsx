@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import axiosInstance from "@/utils/lib/axios";
@@ -20,7 +20,6 @@ const useOnboardingBasicInfo = () => {
   const { notificationHaptics } = useHaptics();
   const {
     control,
-    watch,
     setValue,
     handleSubmit,
     formState: { isSubmitting },
@@ -29,8 +28,8 @@ const useOnboardingBasicInfo = () => {
     defaultValues: defaultOnboardingBasicInfoValues,
   });
 
-  const currencyCodeValue = watch("currencyCode");
-  const currentBalanceValue = watch("currentBalance");
+  const currencyCodeValue = useWatch({ control, name: "currencyCode" });
+  const currentBalanceValue = useWatch({ control, name: "currentBalance" });
 
   const handleCurrentBalanceBlur = useCallback(() => {
     const formatted = new Intl.NumberFormat("en-IN", {

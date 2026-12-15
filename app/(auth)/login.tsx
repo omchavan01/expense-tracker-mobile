@@ -1,4 +1,4 @@
-import { StatusBar, View } from "react-native";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -20,7 +20,6 @@ const Login = () => {
   return (
     <SafeAreaView className="flex-1 bg-white">
       <View className="flex-1 bg-white px-4">
-        <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
         <KeyboardAwareScrollView
           className="mt-10"
           keyboardShouldPersistTaps="handled"
@@ -63,7 +62,7 @@ const Login = () => {
         </KeyboardAwareScrollView>
         <View className="flex w-full items-center justify-center py-10">
           <Button
-            onPress={handleSubmit(onSubmit)}
+            onPress={() => handleSubmit(onSubmit)()}
             onPressIn={() => impactHaptics("light")}
             variant="solid"
             size="xl"

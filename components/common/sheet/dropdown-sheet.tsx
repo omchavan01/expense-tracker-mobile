@@ -129,10 +129,7 @@ const DropdownSheet = <T,>({
                   const isSelected = selectedValue === item.value;
                   return (
                     <View
-                      className={`
-                    mb-4 flex-row items-center rounded-xl
-                    ${isSelected ? "border border-primary-200 bg-primary-50" : "border border-outline-50"}
-                    `}
+                      className={`mb-4 flex-row items-center rounded-xl ${isSelected ? "border border-primary-200 bg-primary-50" : "border border-outline-50"} `}
                     >
                       <Radio
                         value={String(item.value)}

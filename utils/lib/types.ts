@@ -1,5 +1,7 @@
 import { TextInputProps } from "react-native";
+import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { Control, Path } from "react-hook-form";
+import type { LucideIcon } from "lucide-react-native";
 import BottomSheet from "@gorhom/bottom-sheet";
 import { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 
@@ -146,4 +148,19 @@ export interface NewCategoryModalProps<T extends Record<string, any>> {
 export interface User {
   userData: any;
   isAuthenticated: boolean;
+}
+
+export interface TabConfig {
+  name: string;
+  label: string;
+  Icon: LucideIcon;
+}
+
+export interface TabItemProps extends Omit<TabConfig, "name"> {
+  isFocused: boolean;
+  onPress: () => void;
+}
+
+export interface CustomTabBarProps extends BottomTabBarProps {
+  setIsModalOpen: (showModal: boolean) => void;
 }

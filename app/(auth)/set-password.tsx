@@ -53,10 +53,8 @@ const SetPassword = () => {
         </KeyboardAwareScrollView>
         <View className="flex w-full items-center justify-center py-10">
           <Button
-            onPress={
-              isResetPassword
-                ? handleSubmit(handleResetPassword)
-                : handleSubmit(onSubmit)
+            onPress={() =>
+              handleSubmit(isResetPassword ? handleResetPassword : onSubmit)()
             }
             onPressIn={() => impactHaptics("light")}
             variant="solid"

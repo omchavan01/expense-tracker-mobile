@@ -1,6 +1,6 @@
-import axios from "axios";
+import { create } from "axios";
 
-const axiosInstance = axios.create({
+const axiosInstance = create({
   baseURL: process.env.EXPO_PUBLIC_API_URL,
   headers: {
     "Content-Type": "application/json",
@@ -13,11 +13,9 @@ let failedQueue: {
   reject: (err: any) => void;
 }[] = [];
 let getTokenFromContext:
-  | (() => { accessToken: string; refreshToken: string } | null)
-  | null = null;
+  (() => { accessToken: string; refreshToken: string } | null) | null = null;
 let handleTokens:
-  | (() => Promise<{ accessToken: string; refreshToken: string }>)
-  | null = null;
+  (() => Promise<{ accessToken: string; refreshToken: string }>) | null = null;
 let handleLogout: (() => Promise<void>) | null = null;
 
 export const setTokenGetter = (
