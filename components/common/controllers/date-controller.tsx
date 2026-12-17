@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Keyboard, Platform, Pressable, View } from "react-native";
 import { Controller } from "react-hook-form";
 import DateTimePicker from "@react-native-community/datetimepicker";
@@ -91,12 +91,8 @@ const DateController = <T extends Record<string, any>>({
                 </View>
 
                 {fieldState.error && (
-                  <FormControlError>
-                    <FormControlErrorIcon
-                      as={AlertCircleIcon}
-                      size="sm"
-                      className="mr-1"
-                    />
+                  <FormControlError className="flex flex-row items-center gap-2">
+                    <FormControlErrorIcon as={AlertCircleIcon} size="sm" />
                     <FormControlErrorText>
                       {fieldState.error?.message}
                     </FormControlErrorText>

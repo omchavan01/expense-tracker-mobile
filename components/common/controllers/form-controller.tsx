@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Controller } from "react-hook-form";
 import { TextInput, TouchableOpacity } from "react-native";
 
@@ -42,7 +42,6 @@ const FormController = <T extends Record<string, any>>({
       name={name}
       render={({ field, fieldState }) => (
         <FormControl isInvalid={!!fieldState.error}>
-          {/* Show label if showLabel is true */}
           {showLabel && (
             <FormControlLabel>
               <FormControlLabelText>{label}</FormControlLabelText>
@@ -54,7 +53,6 @@ const FormController = <T extends Record<string, any>>({
             </FormControlLabel>
           )}
 
-          {/* Show input */}
           <Input
             isDisabled={isDisabled}
             onFocus={() => setIsFocus(true)}
@@ -64,14 +62,13 @@ const FormController = <T extends Record<string, any>>({
               className,
             )}
           >
-            {/* Show left icon if showIcon is true and leftIcon is provided */}
             {showIcon && leftIcon && (
               <InputSlot>
                 <TouchableOpacity onPress={onLeftIconPress}>
                   <InputIcon
                     as={leftIcon as React.ElementType}
                     size="sm"
-                    className="left-2 mr-2"
+                    className="left-2"
                   />
                 </TouchableOpacity>
               </InputSlot>
@@ -83,29 +80,27 @@ const FormController = <T extends Record<string, any>>({
               onChangeText={field.onChange}
               onBlur={field.onBlur}
               secureTextEntry={isPassword && !showPassword}
-              className="h-full flex-1 pl-3 pr-10 placeholder:text-typography-500"
+              className="h-full flex-1 px-4 placeholder:text-typography-500"
               {...inputProps}
             />
 
-            {/* Show right icon if showIcon is true and rightIcon is provided */}
             {showIcon && rightIcon && (
               <InputSlot>
                 <TouchableOpacity onPress={onRightIconPress}>
                   <InputIcon
                     as={rightIcon as React.ElementType}
                     size="sm"
-                    className="right-2 ml-2"
+                    className="right-2"
                   />
                 </TouchableOpacity>
               </InputSlot>
             )}
 
-            {/* Show password toggle if isPassword is true */}
             {isPassword && (
               <InputSlot>
                 <TouchableOpacity
                   onPress={() => setShowPassword(!showPassword)}
-                  className="absolute right-2 ml-2"
+                  className="absolute right-2"
                 >
                   <InputIcon
                     as={showPassword ? EyeIcon : EyeOffIcon}
@@ -116,14 +111,9 @@ const FormController = <T extends Record<string, any>>({
             )}
           </Input>
 
-          {/* Show error if fieldState.error is true */}
           {fieldState.error && (
-            <FormControlError className="flex-row items-start">
-              <FormControlErrorIcon
-                as={AlertCircleIcon}
-                size="sm"
-                className="mr-1 mt-1"
-              />
+            <FormControlError className="flex-row items-center gap-2">
+              <FormControlErrorIcon as={AlertCircleIcon} size="sm" />
               <FormControlErrorText className="flex-1 flex-shrink">
                 {fieldState.error?.message}
               </FormControlErrorText>
