@@ -25,7 +25,7 @@ const NewCategoryModal = <T extends Record<string, any>>({
   return (
     <Modal isOpen={isOpen} onClose={handleCloseModal} size="lg">
       <ModalBackdrop />
-      <ModalContent>
+      <ModalContent className="rounded-xl bg-white">
         <ModalHeader>
           <Text className="text-lg font-semibold">Create Category</Text>
           <ModalCloseButton>

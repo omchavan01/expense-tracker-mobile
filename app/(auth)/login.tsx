@@ -18,74 +18,73 @@ const Login = () => {
   const { control, handleSubmit, onSubmit, isSubmitting } = useLogin();
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
-      <View className="flex-1 bg-white px-4">
-        <KeyboardAwareScrollView
-          className="mt-10"
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
-          showsVerticalScrollIndicator={false}
-        >
-          <Header title="Login" />
-          <View className="flex flex-col gap-4">
-            <FormController
-              control={control}
-              name="email"
-              label="Email"
-              placeholder="Enter email address"
-              isMandatory={false}
-              inputProps={{
-                keyboardType: "email-address",
-              }}
-            />
-            <FormController
-              control={control}
-              name="password"
-              label="Password"
-              placeholder="Enter password"
-              isPassword={true}
-              isMandatory={false}
-            />
-          </View>
-          <Button
-            onPress={() => {
-              router.push("/forgot-password");
+    <SafeAreaView className="flex-1 bg-white px-4">
+      <Header title="Login" />
+      <KeyboardAwareScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="flex flex-col gap-4">
+          <FormController
+            control={control}
+            name="email"
+            label="Email"
+            placeholder="Enter email address"
+            isMandatory={false}
+            inputProps={{
+              keyboardType: "email-address",
+              autoCapitalize: "none",
+              autoCorrect: false,
             }}
-            variant="link"
-            disabled={!isConnected}
-            className="-mt-2 flex justify-end"
-          >
-            <ButtonText size="xs" className="text-typography-300">
-              Forgot your password?
-            </ButtonText>
-          </Button>
-        </KeyboardAwareScrollView>
-        <View className="flex w-full items-center justify-center py-10">
-          <Button
-            onPress={() => handleSubmit(onSubmit)()}
-            onPressIn={() => impactHaptics("light")}
-            variant="solid"
-            size="xl"
-            className="w-[75%] rounded-full bg-primary-600"
-            disabled={isSubmitting || !isConnected}
-          >
-            {isSubmitting && <ButtonSpinner className="text-white" />}
-            <ButtonText size="md">
-              {isSubmitting ? "Logging in" : "Login"}
-            </ButtonText>
-          </Button>
-          <Button
-            onPress={() => {
-              router.push("/create-account");
-            }}
-            variant="link"
-            disabled={!isConnected}
-          >
-            <ButtonText size="xs" className="text-typography-400">
-              Don&apos;t have an account? Sign up
-            </ButtonText>
-          </Button>
+          />
+          <FormController
+            control={control}
+            name="password"
+            label="Password"
+            placeholder="Enter password"
+            isPassword={true}
+            isMandatory={false}
+          />
         </View>
+        <Button
+          onPress={() => {
+            router.push("/forgot-password");
+          }}
+          variant="link"
+          disabled={!isConnected}
+          className="-mt-2 flex justify-end"
+        >
+          <ButtonText size="xs" className="text-typography-300">
+            Forgot your password?
+          </ButtonText>
+        </Button>
+      </KeyboardAwareScrollView>
+      <View className="flex w-full items-center justify-center">
+        <Button
+          onPress={() => handleSubmit(onSubmit)()}
+          onPressIn={() => impactHaptics("light")}
+          variant="solid"
+          size="xl"
+          className="w-[75%] rounded-full bg-primary-600"
+          disabled={isSubmitting || !isConnected}
+        >
+          {isSubmitting && <ButtonSpinner className="text-white" />}
+          <ButtonText size="md">
+            {isSubmitting ? "Logging in" : "Login"}
+          </ButtonText>
+        </Button>
+        <Button
+          onPress={() => {
+            router.push("/create-account");
+          }}
+          variant="link"
+          disabled={!isConnected}
+        >
+          <ButtonText size="xs" className="text-typography-400">
+            Don&apos;t have an account? Sign up
+          </ButtonText>
+        </Button>
       </View>
       {!isConnected && <NoInternet text="logging in" />}
     </SafeAreaView>

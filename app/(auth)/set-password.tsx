@@ -23,51 +23,48 @@ const SetPassword = () => {
   } = useSetPassword();
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
-      <View className="flex-1 bg-white px-4">
-        <KeyboardAwareScrollView
-          className="mt-10"
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
-          showsVerticalScrollIndicator={false}
-        >
-          <Header title="Set Your Password" />
-          <View className="flex flex-col gap-4">
-            <FormController
-              control={control}
-              name="password"
-              label="Password"
-              placeholder="Enter password"
-              isPassword={true}
-              isMandatory={false}
-            />
-            <FormController
-              control={control}
-              name="confirmPassword"
-              label="Confirm Password"
-              placeholder="Enter confirm password"
-              isPassword={true}
-              isMandatory={false}
-            />
-          </View>
-        </KeyboardAwareScrollView>
-        <View className="flex w-full items-center justify-center py-10">
-          <Button
-            onPress={() =>
-              handleSubmit(isResetPassword ? handleResetPassword : onSubmit)()
-            }
-            onPressIn={() => impactHaptics("light")}
-            variant="solid"
-            size="xl"
-            className="w-[75%] rounded-full bg-primary-600"
-            disabled={isSubmitting || !isConnected}
-          >
-            {isSubmitting && <ButtonSpinner className="text-white" />}
-            <ButtonText size="md">
-              {isSubmitting ? "Setting password" : "Set Password"}
-            </ButtonText>
-          </Button>
+    <SafeAreaView className="flex-1 bg-white px-4">
+      <Header title="Set Your Password" />
+      <KeyboardAwareScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="flex flex-col gap-4">
+          <FormController
+            control={control}
+            name="password"
+            label="Password"
+            placeholder="Enter password"
+            isPassword={true}
+            isMandatory={false}
+          />
+          <FormController
+            control={control}
+            name="confirmPassword"
+            label="Confirm Password"
+            placeholder="Enter confirm password"
+            isPassword={true}
+            isMandatory={false}
+          />
         </View>
+      </KeyboardAwareScrollView>
+      <View className="flex w-full items-center justify-center">
+        <Button
+          onPress={() =>
+            handleSubmit(isResetPassword ? handleResetPassword : onSubmit)()
+          }
+          onPressIn={() => impactHaptics("light")}
+          variant="solid"
+          size="xl"
+          className="w-[75%] rounded-full bg-primary-600"
+          disabled={isSubmitting || !isConnected}
+        >
+          {isSubmitting && <ButtonSpinner className="text-white" />}
+          <ButtonText size="md">
+            {isSubmitting ? "Setting password" : "Set Password"}
+          </ButtonText>
+        </Button>
       </View>
       {!isConnected && <NoInternet text="setting your password" />}
     </SafeAreaView>

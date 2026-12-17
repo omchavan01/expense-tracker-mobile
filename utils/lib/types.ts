@@ -105,6 +105,8 @@ export interface OnboardingCategoryBoxProps {
   canUnselectOrDelete: boolean;
   canSelectMore: boolean;
   canCreateCategory: boolean;
+  selectedCount: number;
+  maxSelected: number;
 }
 
 export const PILL_COLOR_KEYS = [
@@ -123,7 +125,7 @@ export interface PillStyleSet {
   textSelected: string;
   textUnselected: string;
   iconSelected: string;
-  iconUnselected: string;
+  dot: string;
 }
 
 export interface CategoryPillProps {

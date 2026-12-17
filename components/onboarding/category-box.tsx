@@ -1,13 +1,7 @@
-import React from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 
-import { Button, ButtonText } from "@/components/ui/button";
-import {
-  Icon,
-  CloseIcon,
-  CheckCircleIcon,
-  CircleIcon,
-} from "@/components/ui/icon";
+import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
+import { Icon, AddIcon, CheckIcon, CloseIcon } from "@/components/ui/icon";
 import {
   OnboardingCategoryBoxProps,
   CategoryPillProps,
@@ -18,53 +12,44 @@ import {
 
 const PILL_STYLES: Record<PillColorKey, PillStyleSet> = {
   emerald: {
-    pillSelected:
-      "bg-emerald-100 border border-emerald-300/80 rounded-2xl px-3 py-2",
-    pillUnselected:
-      "bg-emerald-50/90 border border-emerald-200/60 rounded-2xl px-3 py-2",
+    pillSelected: "bg-emerald-100 border border-emerald-600",
+    pillUnselected: "bg-white border border-outline-50/80",
     textSelected: "text-emerald-800 font-medium",
-    textUnselected: "text-emerald-600",
-    iconSelected: "text-emerald-600",
-    iconUnselected: "text-emerald-500",
+    textUnselected: "text-typography-600",
+    iconSelected: "text-emerald-700",
+    dot: "bg-emerald-500",
   },
   amber: {
-    pillSelected:
-      "bg-amber-100 border border-amber-300/80 rounded-2xl px-3 py-2",
-    pillUnselected:
-      "bg-amber-50/90 border border-amber-200/60 rounded-2xl px-3 py-2",
-    textSelected: "text-amber-900 font-medium",
-    textUnselected: "text-amber-700",
-    iconSelected: "text-amber-600",
-    iconUnselected: "text-amber-500",
+    pillSelected: "bg-amber-100 border border-amber-600",
+    pillUnselected: "bg-white border border-outline-50/80",
+    textSelected: "text-amber-800 font-medium",
+    textUnselected: "text-typography-600",
+    iconSelected: "text-amber-700",
+    dot: "bg-amber-500",
   },
   sky: {
-    pillSelected: "bg-sky-100 border border-sky-300/80 rounded-2xl px-3 py-2",
-    pillUnselected:
-      "bg-sky-50/90 border border-sky-200/60 rounded-2xl px-3 py-2",
+    pillSelected: "bg-sky-100 border border-sky-600",
+    pillUnselected: "bg-white border border-outline-50/80",
     textSelected: "text-sky-800 font-medium",
-    textUnselected: "text-sky-600",
-    iconSelected: "text-sky-600",
-    iconUnselected: "text-sky-500",
+    textUnselected: "text-typography-600",
+    iconSelected: "text-sky-700",
+    dot: "bg-sky-500",
   },
   indigo: {
-    pillSelected:
-      "bg-indigo-100 border border-indigo-300/70 rounded-2xl px-3 py-2",
-    pillUnselected:
-      "bg-indigo-50/80 border border-indigo-200/60 rounded-2xl px-3 py-2",
+    pillSelected: "bg-indigo-100 border border-indigo-600",
+    pillUnselected: "bg-white border border-outline-50/80",
     textSelected: "text-indigo-800 font-medium",
-    textUnselected: "text-indigo-600",
-    iconSelected: "text-indigo-600",
-    iconUnselected: "text-indigo-500",
+    textUnselected: "text-typography-600",
+    iconSelected: "text-indigo-700",
+    dot: "bg-indigo-500",
   },
   mauve: {
-    pillSelected:
-      "bg-pink-100/70 border border-pink-300/60 rounded-2xl px-3 py-2",
-    pillUnselected:
-      "bg-pink-50/80 border border-pink-200/50 rounded-2xl px-3 py-2",
+    pillSelected: "bg-pink-100 border border-pink-600",
+    pillUnselected: "bg-white border border-outline-50/80",
     textSelected: "text-pink-800 font-medium",
-    textUnselected: "text-pink-700",
+    textUnselected: "text-typography-600",
     iconSelected: "text-pink-700",
-    iconUnselected: "text-pink-600",
+    dot: "bg-pink-500",
   },
 };
 
@@ -87,7 +72,8 @@ const getPillClasses = (styleSet: PillStyleSet, isSelected: boolean) => {
   return {
     pillClass: isSelected ? styleSet.pillSelected : styleSet.pillUnselected,
     textClass: isSelected ? styleSet.textSelected : styleSet.textUnselected,
-    iconClass: isSelected ? styleSet.iconSelected : styleSet.iconUnselected,
+    iconClass: styleSet.iconSelected,
+    dotClass: styleSet.dot,
   };
 };
 
@@ -100,12 +86,12 @@ const CategoryPill = ({
   onUnselect,
   onDelete,
 }: CategoryPillProps) => {
-  const canToggle = category.isSelected ? canUnselectOrDelete : canSelectMore;
+  const isLocked = !category.isSelected && !canSelectMore;
   const canDelete = !category.isSelected || canUnselectOrDelete;
 
   const colorKey = getPillColorKey(index);
   const styleSet = PILL_STYLES[colorKey];
-  const { pillClass, textClass, iconClass } = getPillClasses(
+  const { pillClass, textClass, iconClass, dotClass } = getPillClasses(
     styleSet,
     category.isSelected,
   );
@@ -119,25 +105,29 @@ const CategoryPill = ({
     <TouchableOpacity
       onPress={handleToggle}
       activeOpacity={0.7}
-      className={`flex flex-row items-center gap-2 ${pillClass}`}
+      className={`flex-row items-center justify-center gap-2 rounded-full px-2 py-1.5 ${pillClass}`}
     >
       <View
-        className={`flex flex-row items-center gap-2 ${!canToggle && "opacity-60"}`}
+        className={`flex-row items-center gap-2 ${isLocked && "opacity-60"}`}
       >
-        <Icon
-          as={category.isSelected ? CheckCircleIcon : CircleIcon}
-          size="sm"
-          className={iconClass}
-        />
-        <Text className={textClass}>{category.label}</Text>
+        {category.isSelected ? (
+          <Icon as={CheckIcon} size="sm" className={iconClass} />
+        ) : (
+          <View className={`size-2.5 rounded-full ${dotClass}`} />
+        )}
+        <Text className={`text-base ${textClass}`}>{category.label}</Text>
       </View>
       <TouchableOpacity
         onPress={() => onDelete(category)}
         hitSlop={8}
-        className={`ml-2 ${!canDelete && "opacity-60"}`}
+        className={!canDelete ? "opacity-60" : ""}
         activeOpacity={0.7}
       >
-        <Icon as={CloseIcon} size="sm" className="text-slate-500" />
+        <Icon
+          as={CloseIcon}
+          size="sm"
+          className={category.isSelected ? iconClass : "text-typography-500"}
+        />
       </TouchableOpacity>
     </TouchableOpacity>
   );
@@ -152,9 +142,32 @@ const OnboardingCategoryBox = ({
   canUnselectOrDelete,
   canSelectMore,
   canCreateCategory,
+  selectedCount,
+  maxSelected,
 }: OnboardingCategoryBoxProps) => {
   return (
-    <View className="max-h-[40vh] min-h-[350px] w-full flex-1 rounded-lg bg-background-50 p-4">
+    <View className="shadow-xs max-h-[40vh] min-h-[350px] w-full flex-1 rounded-xl border border-outline-50 bg-background-50 p-3">
+      <View className="mb-6 flex-row items-center justify-between">
+        <Text className="text-xl font-bold text-typography-900">
+          {selectedCount}
+          <Text className="text-sm font-medium text-typography-500">
+            {` / ${maxSelected}`}
+          </Text>
+          <Text className="text-sm font-normal text-typography-500">
+            {"  selected"}
+          </Text>
+        </Text>
+        <Button
+          variant="outline"
+          size="sm"
+          className="rounded-full border border-primary-600 bg-white disabled:opacity-60"
+          onPress={handleAddCategory}
+          disabled={!canCreateCategory}
+        >
+          <ButtonIcon as={AddIcon} />
+          <ButtonText>Add category</ButtonText>
+        </Button>
+      </View>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
@@ -177,17 +190,6 @@ const OnboardingCategoryBox = ({
           />
         ))}
       </ScrollView>
-      <View className="mt-4 flex flex-row items-center justify-end gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          className="border border-primary-400 disabled:opacity-70"
-          onPress={handleAddCategory}
-          disabled={!canCreateCategory}
-        >
-          <ButtonText>Add Category</ButtonText>
-        </Button>
-      </View>
     </View>
   );
 };

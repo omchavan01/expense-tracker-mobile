@@ -27,7 +27,11 @@ const useLogin = () => {
     defaultValues: defaultLoginValues,
   });
 
-  const onSubmit = async (payload: LoginType) => {
+  const onSubmit = async (formValues: LoginType) => {
+    const payload = {
+      ...formValues,
+      email: formValues.email.trim().toLowerCase(),
+    };
     try {
       const { data } = await axiosInstance.post("/auth/login", payload);
       await setAuthTokens(data.result.accessToken, data.result.refreshToken);
