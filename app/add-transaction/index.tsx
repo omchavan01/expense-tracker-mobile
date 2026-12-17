@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { View, TouchableOpacity, Text } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
   Modal,
@@ -21,6 +22,7 @@ const AddTransactionModal = ({
   showModal: boolean;
   setShowModal: (showModal: boolean) => void;
 }) => {
+  const insets = useSafeAreaInsets();
   const [transactionType, setTransactionType] = useState<CategoryType>();
 
   return (
@@ -31,15 +33,24 @@ const AddTransactionModal = ({
       }}
       size="full"
     >
-      <ModalContent className="my-10 h-full w-full border-0 bg-background-0">
+      <ModalContent
+        style={{
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom,
+        }}
+        className="h-full w-full border-0 bg-background-0"
+      >
         <ModalHeader>
-          <Heading size="xl" className="text-primary-600">
+          <Heading size="xl" className="text-primary-600 dark:text-primary-500">
             Add Transaction
           </Heading>
         </ModalHeader>
         <ModalBody>
-          <KeyboardAwareScrollView>
-            <View className="bg- mb-4 flex flex-row items-center justify-between rounded-full">
+          <KeyboardAwareScrollView
+            contentContainerClassName="flex flex-col gap-4 py-4"
+            showsVerticalScrollIndicator={false}
+          >
+            <View className="flex flex-row items-center justify-between rounded-full">
               {CATEGORY_TYPE_OPTIONS.map(option => (
                 <TouchableOpacity
                   key={option.value}
@@ -71,9 +82,9 @@ const AddTransactionModal = ({
             onPress={() => setShowModal(false)}
             variant="solid"
             size="xl"
-            className="w-[45%] rounded-full bg-background-200"
+            className="w-[45%] rounded-full bg-background-200 data-[active=true]:bg-background-400"
           >
-            <ButtonText className="text-md text-typography-800 dark:text-typography-50">
+            <ButtonText className="text-md text-typography-800 data-[active=true]:text-typography-800 dark:text-typography-50 dark:data-[active=true]:text-typography-50">
               Cancel
             </ButtonText>
           </Button>
