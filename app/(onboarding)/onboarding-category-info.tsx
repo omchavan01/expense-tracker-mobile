@@ -1,4 +1,3 @@
-import React from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
@@ -35,18 +34,19 @@ const OnboardingCategoryInfo = () => {
     canUnselectOrDelete,
     canSelectMore,
     canCreateCategory,
+    selectedCount,
+    maxSelected,
   } = useOnboardingCategoryInfo();
 
   return (
     <>
       <View className="flex-1 bg-white px-4">
+        <Header title="Category Information" />
         <KeyboardAwareScrollView
-          className="mt-10"
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
           showsVerticalScrollIndicator={false}
         >
-          <Header title="Category Information" />
           <View className="mb-4 flex flex-row items-center justify-between rounded-full bg-gray-100">
             {CATEGORY_TYPE_OPTIONS.map(option => (
               <TouchableOpacity
@@ -79,9 +79,11 @@ const OnboardingCategoryInfo = () => {
             canUnselectOrDelete={canUnselectOrDelete}
             canSelectMore={canSelectMore}
             canCreateCategory={canCreateCategory}
+            selectedCount={selectedCount}
+            maxSelected={maxSelected}
           />
         </KeyboardAwareScrollView>
-        <View className="flex w-full items-center justify-center py-10">
+        <View className="flex w-full items-center justify-center">
           <Button
             onPress={() =>
               onSubmit(expenseCategoryOptions, incomeCategoryOptions)

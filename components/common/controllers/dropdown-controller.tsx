@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Controller } from "react-hook-form";
-import { Keyboard, Pressable, View } from "react-native";
+import { Keyboard, Pressable, Text, View } from "react-native";
 
 import {
   FormControl,
@@ -16,7 +16,7 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
 } from "@/components/ui/icon";
-import { Input, InputField, InputIcon } from "@/components/ui/input";
+import { Input, InputIcon } from "@/components/ui/input";
 import { cn } from "@/utils/lib/cn";
 import { useHaptics } from "@/utils/lib/haptics";
 import { DropdownControllerProps } from "@/utils/lib/types";
@@ -59,12 +59,13 @@ const DropdownController = <T extends Record<string, any>>({
                 isDisabled={isDisabled}
                 className={cn("h-14 rounded-lg", className)}
               >
-                <InputField
-                  placeholder={placeholder}
-                  value={selectedOption?.label}
-                  editable={false}
-                  className="pr-10"
-                />
+                <Text
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                  className={`flex-1 pl-4 pr-10 text-base ${selectedOption ? "text-typography-900" : "text-typography-500"}`}
+                >
+                  {selectedOption ? selectedOption.label : placeholder}
+                </Text>
                 <View
                   className="absolute right-2"
                   style={{ opacity: isPressed ? 0.5 : 1 }}
@@ -94,12 +95,8 @@ const DropdownController = <T extends Record<string, any>>({
             </View>
 
             {fieldState.error && (
-              <FormControlError>
-                <FormControlErrorIcon
-                  as={AlertCircleIcon}
-                  size="sm"
-                  className="mr-1"
-                />
+              <FormControlError className="flex flex-row items-center gap-2">
+                <FormControlErrorIcon as={AlertCircleIcon} size="sm" />
                 <FormControlErrorText>
                   {fieldState.error?.message}
                 </FormControlErrorText>

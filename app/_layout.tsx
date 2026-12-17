@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import { ThemeProvider, useTheme } from "@/contexts/theme-provider";
 import { AuthProvider } from "@/contexts/auth-provider";
+import { NetInfoProvider } from "@/contexts/net-info-provider";
 import { ThemeEnum } from "@/utils/enum/theme-enum";
 import "@/global.css";
 
@@ -18,7 +19,9 @@ const AppContent = () => {
   return (
     <GluestackUIProvider mode={theme ?? ThemeEnum.LIGHT}>
       <SafeAreaProvider>
-        <Slot />
+        <NetInfoProvider>
+          <Slot />
+        </NetInfoProvider>
       </SafeAreaProvider>
     </GluestackUIProvider>
   );

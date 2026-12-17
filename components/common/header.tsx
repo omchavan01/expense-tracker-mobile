@@ -12,7 +12,7 @@ const Header = ({
   const router = useRouter();
 
   return (
-    <View className="mb-10 flex flex-row items-center gap-2">
+    <View className="mb-10 mt-4 flex flex-row items-center gap-2">
       <TouchableOpacity
         className="rounded-full bg-white"
         onPress={() => router.back()}

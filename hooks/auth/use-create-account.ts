@@ -25,7 +25,11 @@ const useCreateAccount = () => {
     defaultValues: defaultCreateAccountValues,
   });
 
-  const onSubmit = async (payload: CreateAccountType) => {
+  const onSubmit = async (formValues: CreateAccountType) => {
+    const payload = {
+      ...formValues,
+      email: formValues.email.trim().toLowerCase(),
+    };
     try {
       const { data } = await axiosInstance.post(
         "/auth/new-user/send-otp",

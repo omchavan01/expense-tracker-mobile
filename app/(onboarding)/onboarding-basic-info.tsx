@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import BottomSheet from "@gorhom/bottom-sheet";
@@ -30,13 +30,12 @@ const OnboardingBasicInfo = () => {
   return (
     <>
       <View className="flex-1 bg-white px-4">
+        <Header title="Basic Information" />
         <KeyboardAwareScrollView
-          className="mt-10"
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
           showsVerticalScrollIndicator={false}
         >
-          <Header title="Basic Information" />
           <View className="flex flex-col gap-4">
             <FormController
               control={control}
@@ -71,7 +70,7 @@ const OnboardingBasicInfo = () => {
             />
           </View>
         </KeyboardAwareScrollView>
-        <View className="flex w-full items-center justify-center py-10">
+        <View className="flex w-full items-center justify-center">
           <Button
             onPress={() => handleSubmit(onSubmit)()}
             variant="solid"
@@ -88,6 +87,7 @@ const OnboardingBasicInfo = () => {
       </View>
       <DropdownSheet
         title="Currency"
+        snapPointsList={["75%"]}
         bottomSheetRef={currencyBottomSheetRef}
         options={currencyOptions!}
         selectedValue={currencyCodeValue}

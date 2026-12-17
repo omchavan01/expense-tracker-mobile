@@ -1,11 +1,11 @@
-import { tva , isWeb } from "@gluestack-ui/utils/nativewind-utils";
+import { tva, isWeb } from "@gluestack-ui/utils/nativewind-utils";
 
 const baseStyle = isWeb
   ? "font-sans tracking-sm bg-transparent border-0 box-border display-inline list-none margin-0 padding-0 position-relative text-start no-underline whitespace-pre-wrap word-wrap-break-word"
   : "";
 
 export const headingStyle = tva({
-  base: `text-foreground font-bold font-heading tracking-sm my-0 ${baseStyle}`,
+  base: `text-foreground font-heading tracking-sm my-0 font-bold ${baseStyle}`,
   variants: {
     isTruncated: {
       true: "truncate",

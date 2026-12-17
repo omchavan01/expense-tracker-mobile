@@ -8,7 +8,7 @@ const HomeIndex = () => {
   const { toggleTheme, theme } = useTheme();
 
   return (
-    <View className="flex-1 bg-background-0 px-4">
+    <View className="flex-1 bg-background-100 px-4">
       <Text className="text-typography-500">Theme: {theme}</Text>
       <Pressable
         onPress={toggleTheme}

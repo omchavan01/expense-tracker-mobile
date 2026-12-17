@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 import { Tabs } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { cssInterop } from "nativewind";
@@ -51,6 +51,7 @@ const TabItem = ({ label, Icon, isFocused, onPress }: TabItemProps) => {
 const CustomTabBar = ({
   state,
   emitter,
+  insets,
   navigateToTab,
   setIsModalOpen,
 }: CustomTabBarProps) => {
@@ -83,7 +84,13 @@ const CustomTabBar = ({
     ));
 
   return (
-    <View className="flex-row items-center border-t border-tabBar-border bg-tabBar-background pt-2">
+    <View
+      className="flex-row items-center border-t border-tabBar-border bg-tabBar-background pt-2"
+      // Bottom padding lives in style (it overrides className): 8 everywhere, plus the nav bar inset on Android.
+      style={{
+        paddingBottom: Platform.OS === "android" ? insets.bottom + 8 : 8,
+      }}
+    >
       {renderTabs(LEFT_TABS)}
 
       <Pressable
@@ -104,10 +111,7 @@ const TabsLayout = () => {
 
   return (
     <>
-      <SafeAreaView
-        edges={["top", "left", "right", "bottom"]}
-        className="flex-1 bg-background-0"
-      >
+      <SafeAreaView edges={["top"]} className="flex-1 bg-background-100">
         <Tabs
           tabBar={props => (
             <CustomTabBar {...props} setIsModalOpen={setIsModalOpen} />

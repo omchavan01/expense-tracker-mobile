@@ -1,10 +1,10 @@
 import { Stack } from "expo-router";
 
-import { NetInfoProvider } from "@/contexts/net-info-provider";
+import { LightTheme } from "@/components/common/light-theme";
 
 export default function AuthLayout() {
   return (
-    <NetInfoProvider>
+    <LightTheme>
       <Stack
         screenOptions={{
           headerShown: false,
@@ -19,6 +19,6 @@ export default function AuthLayout() {
         <Stack.Screen name="login" />
         <Stack.Screen name="forgot-password" />
       </Stack>
-    </NetInfoProvider>
+    </LightTheme>
   );
 }

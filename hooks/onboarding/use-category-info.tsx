@@ -258,6 +258,8 @@ const useOnboardingCategoryInfo = () => {
     handleClearCategoryName,
     onSubmit,
     canUnselectOrDelete,
+    selectedCount,
+    maxSelected: config.maxSelected,
     canSelectMore,
     canCreateCategory,
   };

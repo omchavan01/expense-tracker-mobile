@@ -8,7 +8,11 @@
     "scheme": "expensetrackermobile",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.omchavan01.expensetracker",
+      "infoPlist": {
+        "UIViewControllerBasedStatusBarAppearance": true
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -32,7 +36,8 @@
           "imageWidth": 200
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      ["expo-navigation-bar", { "enforceContrast": false }]
     ],
     "experiments": {
       "typedRoutes": true
