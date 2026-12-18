@@ -13,7 +13,7 @@ import {
 import { Heading } from "@/components/ui/heading";
 import { Button, ButtonText } from "@/components/ui/button";
 import { CATEGORY_TYPE_OPTIONS } from "@/hooks/onboarding/use-category-info";
-import { CategoryType } from "@/utils/lib/types";
+import { TransactionEnum } from "@/utils/enum/transaction-enum";
 
 const AddTransactionModal = ({
   showModal,
@@ -23,7 +23,9 @@ const AddTransactionModal = ({
   setShowModal: (showModal: boolean) => void;
 }) => {
   const insets = useSafeAreaInsets();
-  const [transactionType, setTransactionType] = useState<CategoryType>();
+  const [transactionType, setTransactionType] = useState<TransactionEnum>(
+    TransactionEnum.EXPENSE,
+  );
 
   return (
     <Modal
@@ -41,7 +43,7 @@ const AddTransactionModal = ({
         className="h-full w-full border-0 bg-background-0"
       >
         <ModalHeader>
-          <Heading size="xl" className="text-primary-600 dark:text-primary-500">
+          <Heading size="xl" className="text-tertiary-500">
             Add Transaction
           </Heading>
         </ModalHeader>

@@ -22,6 +22,8 @@ const OnboardingCategoryInfo = () => {
     sortedCategoryOptions,
     newCategoryModalOpen,
     setNewCategoryModalOpen,
+    selectedIcon,
+    setSelectedIcon,
     handleSubmit,
     handleCategoryTypeSelect,
     onCreateCategory,
@@ -105,6 +107,8 @@ const OnboardingCategoryInfo = () => {
         <NewCategoryModal
           control={control}
           name="categoryName"
+          selectedIcon={selectedIcon}
+          onSelectIcon={setSelectedIcon}
           isOpen={newCategoryModalOpen}
           handleCloseModal={handleCloseModal}
           handleCreateCategory={handleSubmit(onCreateCategory)}

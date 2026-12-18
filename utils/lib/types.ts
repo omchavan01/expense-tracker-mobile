@@ -2,8 +2,11 @@ import { TextInputProps } from "react-native";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { Control, Path } from "react-hook-form";
 import type { LucideIcon } from "lucide-react-native";
+import type { CategoryIconName } from "@/constants/category-icons/registry";
 import BottomSheet from "@gorhom/bottom-sheet";
 import { DateTimePickerEvent } from "@react-native-community/datetimepicker";
+
+import { TransactionEnum } from "../enum/transaction-enum";
 
 export interface BaseControllerProps<T extends Record<string, any>> {
   control: Control<T>;
@@ -90,11 +93,20 @@ export interface HapticsProps {
   notificationType: "success" | "warning" | "error";
 }
 
-export type CategoryType = "expense" | "income";
+export interface Currency {
+  code: string;
+  name: string;
+  locale: string;
+}
+
+export interface CurrencyOption extends DropdownOption {
+  locale: string;
+}
 
 export interface OnboardingCategoryOption extends DropdownOption {
+  icon: string;
   isSelected: boolean;
-  categoryType: CategoryType;
+  categoryType: TransactionEnum;
 }
 export interface OnboardingCategoryBoxProps {
   categoryOptions: OnboardingCategoryOption[];
@@ -109,23 +121,12 @@ export interface OnboardingCategoryBoxProps {
   maxSelected: number;
 }
 
-export const PILL_COLOR_KEYS = [
-  "emerald",
-  "amber",
-  "sky",
-  "indigo",
-  "mauve",
-] as const;
-
-export type PillColorKey = (typeof PILL_COLOR_KEYS)[number];
-
 export interface PillStyleSet {
   pillSelected: string;
   pillUnselected: string;
   textSelected: string;
   textUnselected: string;
   iconSelected: string;
-  dot: string;
 }
 
 export interface CategoryPillProps {
@@ -142,6 +143,8 @@ export interface NewCategoryModalProps<T extends Record<string, any>> {
   isOpen: boolean;
   control: Control<T>;
   name: Path<T>;
+  selectedIcon: CategoryIconName | null;
+  onSelectIcon: (icon: CategoryIconName) => void;
   handleCloseModal: () => void;
   handleCreateCategory: () => void | Promise<void>;
   handleClearCategoryName: () => void;

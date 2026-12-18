@@ -9,10 +9,13 @@ import {
   onboardingCategoryInfoSchema,
   OnboardingCategoryInfoType,
 } from "@/utils/schemas/onboarding/onboarding-schema";
+import { TransactionEnum } from "@/utils/enum/transaction-enum";
 import { useHaptics } from "@/utils/lib/haptics";
 import { useShowToast } from "@/utils/lib/show-toast";
 import { getErrorMessage } from "@/utils/lib/error-helper";
-import { CategoryType, OnboardingCategoryOption } from "@/utils/lib/types";
+import { pickCategoryIcon } from "@/utils/lib/category-icon";
+import { CategoryIconName } from "@/constants/category-icons/registry";
+import { OnboardingCategoryOption } from "@/utils/lib/types";
 import {
   onboardingExpenseCategoryList,
   onboardingIncomeCategoryList,
@@ -20,10 +23,10 @@ import {
 
 export const CATEGORY_TYPE_OPTIONS: {
   label: string;
-  value: CategoryType;
+  value: TransactionEnum;
 }[] = [
-  { label: "Expense", value: "expense" },
-  { label: "Income", value: "income" },
+  { label: "Expense", value: TransactionEnum.EXPENSE },
+  { label: "Income", value: TransactionEnum.INCOME },
 ];
 
 const CATEGORY_CONFIG = {
@@ -50,8 +53,13 @@ const useOnboardingCategoryInfo = () => {
     });
 
   const [newCategoryModalOpen, setNewCategoryModalOpen] = useState(false);
+  const [selectedIcon, setSelectedIcon] = useState<CategoryIconName | null>(
+    null,
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [categoryType, setCategoryType] = useState<CategoryType>("expense");
+  const [categoryType, setCategoryType] = useState<TransactionEnum>(
+    TransactionEnum.EXPENSE,
+  );
   const [expenseCategoryOptions, setExpenseCategoryOptions] = useState<
     OnboardingCategoryOption[]
   >(onboardingExpenseCategoryList as OnboardingCategoryOption[]);
@@ -76,7 +84,7 @@ const useOnboardingCategoryInfo = () => {
   const canSelectMore = selectedCount < config.maxSelected;
   const canCreateCategory = currentOptions.length < config.maxTotal;
 
-  const handleCategoryTypeSelect = (type: CategoryType) => {
+  const handleCategoryTypeSelect = (type: TransactionEnum) => {
     setCategoryType(type);
   };
 
@@ -107,13 +115,15 @@ const useOnboardingCategoryInfo = () => {
       const newCategory = {
         label: payload.categoryName,
         value: payload.categoryName.split(" ").join("-").toLowerCase(),
+        icon: selectedIcon ?? pickCategoryIcon(payload.categoryName),
         isSelected: selectNewCategory,
-        categoryType: categoryType as CategoryType,
+        categoryType: categoryType as TransactionEnum,
       };
       if (selectNewCategory) return [newCategory, ...prev];
       return [...prev, newCategory];
     });
     reset({ categoryName: "" });
+    setSelectedIcon(null);
   };
 
   const handleSelectCategory = (option: OnboardingCategoryOption) => {
@@ -173,6 +183,7 @@ const useOnboardingCategoryInfo = () => {
 
   const handleCloseModal = () => {
     handleClearCategoryName();
+    setSelectedIcon(null);
     setNewCategoryModalOpen(false);
   };
 
@@ -210,6 +221,7 @@ const useOnboardingCategoryInfo = () => {
       categoriesInfo: [...expensePayload, ...incomePayload].map(category => ({
         title: category.label,
         value: category.value,
+        icon: category.icon,
         active: category.isSelected,
         categoryType: category.categoryType,
       })),
@@ -248,6 +260,8 @@ const useOnboardingCategoryInfo = () => {
     sortedCategoryOptions,
     newCategoryModalOpen,
     setNewCategoryModalOpen,
+    selectedIcon,
+    setSelectedIcon,
     handleSubmit,
     handleCategoryTypeSelect,
     onCreateCategory,

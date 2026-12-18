@@ -1,4 +1,6 @@
 /** @type {import('tailwindcss').Config} */
+const { PILL_COLORS } = require("./constants/category-icons/pill-colors");
+
 module.exports = {
   darkMode: process.env.DARK_MODE ? process.env.DARK_MODE : "class",
   content: [
@@ -11,6 +13,11 @@ module.exports = {
   presets: [require("nativewind/preset")],
   important: "html",
   safelist: [
+    {
+      pattern: new RegExp(
+        `^(bg|border|text)-(${PILL_COLORS.join("|")})-(100|600|700|800)$`,
+      ),
+    },
     {
       pattern:
         /(bg|border|text|stroke|fill)-(primary|secondary|tertiary|error|success|warning|info|typography|outline|background|indicator)-(0|50|100|200|300|400|500|600|700|800|900|950|white|gray|black|error|warning|muted|success|info|light|dark|primary)/,
