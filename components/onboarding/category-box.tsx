@@ -9,6 +9,7 @@ import {
   CategoryPillProps,
   PillStyleSet,
 } from "@/utils/lib/types";
+import { Loader } from "../common/loader";
 
 const getPillStyle = (color: string): PillStyleSet => ({
   pillSelected: `bg-${color}-100 border border-${color}-600`,
@@ -29,24 +30,22 @@ const getPillClasses = (styleSet: PillStyleSet, isSelected: boolean) => {
 const CategoryPill = ({
   category,
   index,
-  canUnselectOrDelete,
-  canSelectMore,
-  onSelect,
-  onUnselect,
-  onDelete,
+  canDeactivateOrDelete,
+  handleActivateCategory,
+  handleDeactivateCategory,
+  handleDeleteCategory,
 }: CategoryPillProps) => {
-  const isLocked = !category.isSelected && !canSelectMore;
-  const canDelete = !category.isSelected || canUnselectOrDelete;
+  const canDelete = !category.active || canDeactivateOrDelete;
 
   const styleSet = getPillStyle(PILL_COLORS[index % PILL_COLORS.length]);
   const { pillClass, textClass, iconClass } = getPillClasses(
     styleSet,
-    category.isSelected,
+    category.active,
   );
 
   const handleToggle = () => {
-    if (category.isSelected) onUnselect(category);
-    else onSelect(category);
+    if (category.active) handleDeactivateCategory(category.id);
+    else handleActivateCategory(category.id);
   };
 
   return (
@@ -55,18 +54,16 @@ const CategoryPill = ({
       activeOpacity={0.7}
       className={`flex-row items-center justify-center gap-2 rounded-full px-2 py-1.5 ${pillClass}`}
     >
-      <View
-        className={`flex-row items-center gap-2 ${isLocked && "opacity-60"}`}
-      >
+      <View className={"flex-row items-center gap-2"}>
         <Icon
           as={getCategoryIcon(category.icon)}
           size="md"
-          className={category.isSelected ? iconClass : "text-typography-500"}
+          className={category.active ? iconClass : "text-typography-500"}
         />
-        <Text className={`text-base ${textClass}`}>{category.label}</Text>
+        <Text className={`text-base ${textClass}`}>{category.title}</Text>
       </View>
       <TouchableOpacity
-        onPress={() => onDelete(category)}
+        onPress={() => handleDeleteCategory(category.id)}
         hitSlop={8}
         className={!canDelete ? "opacity-60" : ""}
         activeOpacity={0.7}
@@ -74,7 +71,7 @@ const CategoryPill = ({
         <Icon
           as={CloseIcon}
           size="sm"
-          className={category.isSelected ? iconClass : "text-typography-500"}
+          className={category.active ? iconClass : "text-typography-500"}
         />
       </TouchableOpacity>
     </TouchableOpacity>
@@ -82,62 +79,67 @@ const CategoryPill = ({
 };
 
 const OnboardingCategoryBox = ({
+  isLoading,
   categoryOptions,
+  handleActivateCategory,
+  handleDeactivateCategory,
   handleDeleteCategory,
-  handleSelectCategory,
-  handleUnselectCategory,
   handleAddCategory,
-  canUnselectOrDelete,
-  canSelectMore,
+  canDeactivateOrDelete,
   canCreateCategory,
   selectedCount,
-  maxSelected,
+  maxTotal,
 }: OnboardingCategoryBoxProps) => {
   return (
     <View className="shadow-xs w-full flex-1 rounded-xl border border-outline-50/30 bg-background-50 p-3">
-      <View className="mb-6 flex-row items-center justify-between">
-        <Text className="text-xl font-bold text-typography-900">
-          {selectedCount}
-          <Text className="text-sm font-medium text-typography-500">
-            {` / ${maxSelected}`}
-          </Text>
-          <Text className="text-sm font-normal text-typography-500">
-            {"  selected"}
-          </Text>
-        </Text>
-        <Button
-          variant="outline"
-          size="sm"
-          className="rounded-full border border-primary-600 bg-white disabled:opacity-60"
-          onPress={handleAddCategory}
-          disabled={!canCreateCategory}
-        >
-          <ButtonIcon as={AddIcon} />
-          <ButtonText>Add</ButtonText>
-        </Button>
-      </View>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          flexDirection: "row",
-          flexWrap: "wrap",
-          gap: 10,
-        }}
-        className="flex-1"
-      >
-        {categoryOptions.map((category, index) => (
-          <CategoryPill
-            key={category.value}
-            category={category}
-            index={index}
-            canUnselectOrDelete={canUnselectOrDelete}
-            canSelectMore={canSelectMore}
-            onSelect={handleSelectCategory}
-            onUnselect={handleUnselectCategory}
-            onDelete={handleDeleteCategory}
-          />
-        ))}
-      </ScrollView>
+      {isLoading ? (
+        <Loader />
+      ) : (
+        <>
+          <View className="mb-6 flex-row items-center justify-between">
+            <Text className="text-xl font-bold text-typography-900">
+              {selectedCount}
+              <Text className="text-sm font-medium text-typography-500">
+                {` / ${maxTotal}`}
+              </Text>
+              <Text className="text-sm font-normal text-typography-500">
+                {"  active"}
+              </Text>
+            </Text>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full border border-primary-600 bg-white disabled:opacity-60"
+              onPress={handleAddCategory}
+              disabled={!canCreateCategory}
+            >
+              <ButtonIcon as={AddIcon} />
+              <ButtonText>Add</ButtonText>
+            </Button>
+          </View>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{
+              flexDirection: "row",
+              flexWrap: "wrap",
+              gap: 10,
+            }}
+            className="flex-1"
+          >
+            {categoryOptions.map((category, index) => (
+              <CategoryPill
+                key={category.value}
+                category={category}
+                index={index}
+                canDeactivateOrDelete={canDeactivateOrDelete}
+                handleActivateCategory={handleActivateCategory}
+                handleDeactivateCategory={handleDeactivateCategory}
+                handleDeleteCategory={handleDeleteCategory}
+              />
+            ))}
+          </ScrollView>
+        </>
+      )}
     </View>
   );
 };

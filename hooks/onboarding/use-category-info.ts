@@ -1,229 +1,81 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "expo-router";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 
 import axiosInstance from "@/utils/lib/axios";
-import {
-  defaultOnboardingCategoryInfoValues,
-  onboardingCategoryInfoSchema,
-  OnboardingCategoryInfoType,
-} from "@/utils/schemas/onboarding/onboarding-schema";
-import { TransactionEnum } from "@/utils/enum/transaction-enum";
+import { CategoryTypeEnum } from "@/utils/enum/category-type-enum";
 import { useHaptics } from "@/utils/lib/haptics";
 import { useShowToast } from "@/utils/lib/show-toast";
 import { getErrorMessage } from "@/utils/lib/error-helper";
-import { pickCategoryIcon } from "@/utils/lib/category-icon";
 import { CategoryIconName } from "@/constants/category-icons/registry";
-import { OnboardingCategoryOption } from "@/utils/lib/types";
-import {
-  onboardingExpenseCategoryList,
-  onboardingIncomeCategoryList,
-} from "@/constants/json/onboarding-category-list";
-
-export const CATEGORY_TYPE_OPTIONS: {
-  label: string;
-  value: TransactionEnum;
-}[] = [
-  { label: "Expense", value: TransactionEnum.EXPENSE },
-  { label: "Income", value: TransactionEnum.INCOME },
-];
-
-const CATEGORY_CONFIG = {
-  expense: {
-    minSelected: 5,
-    maxSelected: 15,
-    maxTotal: 30,
-  },
-  income: {
-    minSelected: 1,
-    maxSelected: 5,
-    maxTotal: 10,
-  },
-};
+import { CATEGORY_LIMITS } from "@/utils/lib/config-helpers/category";
+import { useCategories } from "../category/use-categories";
 
 const useOnboardingCategoryInfo = () => {
   const router = useRouter();
   const showToast = useShowToast();
   const { notificationHaptics } = useHaptics();
-  const { control, setError, handleSubmit, clearErrors, reset } =
-    useForm<OnboardingCategoryInfoType>({
-      resolver: zodResolver(onboardingCategoryInfoSchema),
-      defaultValues: defaultOnboardingCategoryInfoValues,
-    });
 
-  const [newCategoryModalOpen, setNewCategoryModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedIcon, setSelectedIcon] = useState<CategoryIconName | null>(
     null,
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [categoryType, setCategoryType] = useState<TransactionEnum>(
-    TransactionEnum.EXPENSE,
+  const [categoryType, setCategoryType] = useState<CategoryTypeEnum>(
+    CategoryTypeEnum.EXPENSE,
   );
-  const [expenseCategoryOptions, setExpenseCategoryOptions] = useState<
-    OnboardingCategoryOption[]
-  >(onboardingExpenseCategoryList as OnboardingCategoryOption[]);
-  const [incomeCategoryOptions, setIncomeCategoryOptions] = useState<
-    OnboardingCategoryOption[]
-  >(onboardingIncomeCategoryList as OnboardingCategoryOption[]);
 
-  /** Configuration for the category type based on which all the operations are performed */
-  const config = CATEGORY_CONFIG[categoryType];
-  const currentOptions =
-    categoryType === "expense" ? expenseCategoryOptions : incomeCategoryOptions;
-  const setCurrentOptions =
-    categoryType === "expense"
-      ? setExpenseCategoryOptions
-      : setIncomeCategoryOptions;
+  const {
+    control,
+    handleSubmit: handleCategorySubmit,
+    categories,
+    isCategoriesLoading,
+    handleCreateCategory,
+    handleActivateCategory,
+    handleDeactivateCategory,
+    handleDeleteCategory,
+    handleResetTitle,
+  } = useCategories({
+    categoryType,
+    selectedIcon,
+    onCreated: () => {
+      setSelectedIcon(null);
+      setIsModalOpen(false);
+    },
+  });
+
+  const config = CATEGORY_LIMITS[categoryType];
+  const currentOptions = categories.filter(
+    category => category.categoryType === categoryType,
+  );
 
   const selectedCount = useMemo(
-    () => currentOptions.filter(category => category.isSelected).length,
+    () => currentOptions.filter(category => category.active).length,
     [currentOptions],
   );
-  const canUnselectOrDelete = selectedCount > config.minSelected;
-  const canSelectMore = selectedCount < config.maxSelected;
+  const canDeactivateOrDelete = selectedCount > config.minActive;
   const canCreateCategory = currentOptions.length < config.maxTotal;
 
-  const handleCategoryTypeSelect = (type: TransactionEnum) => {
+  const handleTypeChange = (type: CategoryTypeEnum) => {
     setCategoryType(type);
   };
 
-  const onCreateCategory = (payload: OnboardingCategoryInfoType) => {
-    if (currentOptions.length >= config.maxTotal) {
-      showToast({
-        title: `You've reached the limit of ${config.maxTotal} ${categoryType} categories`,
-        description: "Delete one to add another",
-        type: "error",
-      });
-      return;
-    }
-
-    if (
-      currentOptions.find(
-        category =>
-          category.value ===
-          payload.categoryName.split(" ").join("-").toLowerCase(),
-      )
-    ) {
-      setError("categoryName", {
-        message: "Category with this name already exists",
-      });
-      return;
-    }
-    const selectNewCategory = selectedCount < config.maxSelected;
-    setCurrentOptions(prev => {
-      const newCategory = {
-        label: payload.categoryName,
-        value: payload.categoryName.split(" ").join("-").toLowerCase(),
-        icon: selectedIcon ?? pickCategoryIcon(payload.categoryName),
-        isSelected: selectNewCategory,
-        categoryType: categoryType as TransactionEnum,
-      };
-      if (selectNewCategory) return [newCategory, ...prev];
-      return [...prev, newCategory];
-    });
-    reset({ categoryName: "" });
-    setSelectedIcon(null);
-  };
-
-  const handleSelectCategory = (option: OnboardingCategoryOption) => {
-    if (selectedCount >= config.maxSelected) {
-      showToast({
-        title: `You've reached the limit of ${config.maxSelected} ${categoryType} categories`,
-        description: "Unselect one to add another",
-        type: "error",
-      });
-      return;
-    }
-    setCurrentOptions(prev =>
-      prev.map(category => ({
-        ...category,
-        isSelected:
-          category.value === option.value ? true : category.isSelected,
-      })),
-    );
-  };
-
-  const handleUnselectCategory = (option: OnboardingCategoryOption) => {
-    if (selectedCount <= config.minSelected) {
-      showToast({
-        title: `You need to select at least ${config.minSelected} ${categoryType} categories`,
-        description: "Add one before removing",
-        type: "error",
-      });
-      return;
-    }
-    setCurrentOptions(prev =>
-      prev.map(category => ({
-        ...category,
-        isSelected:
-          category.value === option.value ? false : category.isSelected,
-      })),
-    );
-  };
-
-  const handleDeleteCategory = (option: OnboardingCategoryOption) => {
-    if (option.isSelected && selectedCount <= config.minSelected) {
-      showToast({
-        title: `You need to select at least ${config.minSelected} ${categoryType} categories`,
-        description: "Add one before deleting",
-        type: "error",
-      });
-      return;
-    }
-    setCurrentOptions(prev =>
-      prev.filter(category => category.value !== option.value),
-    );
-  };
-
-  const handleClearCategoryName = () => {
-    reset({ categoryName: "" });
-    clearErrors("categoryName");
-  };
-
   const handleCloseModal = () => {
-    handleClearCategoryName();
     setSelectedIcon(null);
-    setNewCategoryModalOpen(false);
+    setIsModalOpen(false);
+    handleResetTitle();
   };
 
   const sortedCategoryOptions = useMemo(() => {
     return [...currentOptions].sort(
-      (a, b) => Number(b.isSelected) - Number(a.isSelected),
+      (a, b) => Number(b.active) - Number(a.active),
     );
   }, [currentOptions]);
 
-  const onSubmit = async (
-    expensePayload: OnboardingCategoryOption[],
-    incomePayload: OnboardingCategoryOption[],
-  ) => {
-    const expenseSelected = expensePayload.filter(c => c.isSelected).length;
-    const incomeSelected = incomePayload.filter(c => c.isSelected).length;
-
-    if (expenseSelected < CATEGORY_CONFIG.expense.minSelected) {
-      showToast({
-        title: "Almost there",
-        description: `Select at least ${CATEGORY_CONFIG.expense.minSelected} expense categories to continue.`,
-        type: "error",
-      });
-      return;
-    }
-
-    if (incomeSelected < CATEGORY_CONFIG.income.minSelected) {
-      showToast({
-        title: "Almost there",
-        description: `Select at least ${CATEGORY_CONFIG.income.minSelected} income categories to continue.`,
-        type: "error",
-      });
-      return;
-    }
-    const formattedPayload = {
-      categoriesInfo: [...expensePayload, ...incomePayload].map(category => ({
-        title: category.label,
-        value: category.value,
-        icon: category.icon,
-        active: category.isSelected,
-        categoryType: category.categoryType,
+  const handleSubmit = async () => {
+    const payload = {
+      categoriesInfo: categories.map(category => ({
+        id: category.id,
+        active: category.active,
       })),
     };
 
@@ -231,7 +83,7 @@ const useOnboardingCategoryInfo = () => {
       setIsSubmitting(true);
       const { data } = await axiosInstance.post(
         "/onboarding/categories-info",
-        formattedPayload,
+        payload,
       );
       showToast({
         title: data.message,
@@ -253,29 +105,27 @@ const useOnboardingCategoryInfo = () => {
 
   return {
     control,
+    handleCategorySubmit,
+    isCategoriesLoading,
+    handleCreateCategory,
+    handleActivateCategory,
+    handleDeactivateCategory,
+    handleDeleteCategory,
+    handleResetTitle,
     isSubmitting,
+    isModalOpen,
+    setIsModalOpen,
     categoryType,
-    expenseCategoryOptions,
-    incomeCategoryOptions,
     sortedCategoryOptions,
-    newCategoryModalOpen,
-    setNewCategoryModalOpen,
     selectedIcon,
     setSelectedIcon,
     handleSubmit,
-    handleCategoryTypeSelect,
-    onCreateCategory,
-    handleSelectCategory,
-    handleUnselectCategory,
-    handleDeleteCategory,
+    handleTypeChange,
     handleCloseModal,
-    handleClearCategoryName,
-    onSubmit,
-    canUnselectOrDelete,
-    selectedCount,
-    maxSelected: config.maxSelected,
-    canSelectMore,
+    canDeactivateOrDelete,
     canCreateCategory,
+    selectedCount,
+    maxTotal: config.maxTotal,
   };
 };
 

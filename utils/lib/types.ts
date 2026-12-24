@@ -6,7 +6,22 @@ import type { CategoryIconName } from "@/constants/category-icons/registry";
 import BottomSheet from "@gorhom/bottom-sheet";
 import { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 
-import { TransactionEnum } from "../enum/transaction-enum";
+import { CategoryTypeEnum } from "../enum/category-type-enum";
+
+export interface TabConfig {
+  name: string;
+  label: string;
+  Icon: LucideIcon;
+}
+
+export interface TabItemProps extends Omit<TabConfig, "name"> {
+  isFocused: boolean;
+  onPress: () => void;
+}
+
+export interface CustomTabBarProps extends BottomTabBarProps {
+  setIsModalOpen: (showModal: boolean) => void;
+}
 
 export interface BaseControllerProps<T extends Record<string, any>> {
   control: Control<T>;
@@ -103,22 +118,54 @@ export interface CurrencyOption extends DropdownOption {
   locale: string;
 }
 
-export interface OnboardingCategoryOption extends DropdownOption {
+export interface Category {
+  id: number;
+  title: string;
+  value: string;
   icon: string;
-  isSelected: boolean;
-  categoryType: TransactionEnum;
+  active: boolean;
+  categoryType: CategoryTypeEnum;
 }
+
+export interface CategoryTypeOptions {
+  label: string;
+  value: CategoryTypeEnum;
+}
+
+export interface FilterCategoryByTypeAndStatusProps {
+  categories: Category[];
+  categoryType: CategoryTypeEnum;
+  status?: boolean;
+}
+
+export interface UseCategoriesProps {
+  categoryType: CategoryTypeEnum;
+  selectedIcon: CategoryIconName | null;
+  onCreated?: () => void;
+}
+
+export interface NewCategoryModalProps<T extends Record<string, any>> {
+  isOpen: boolean;
+  control: Control<T>;
+  name: Path<T>;
+  selectedIcon: CategoryIconName | null;
+  onSelectIcon: (icon: CategoryIconName) => void;
+  handleCloseModal: () => void;
+  handleCreateCategory: () => void | Promise<void>;
+  handleResetTitle: () => void;
+}
+
 export interface OnboardingCategoryBoxProps {
-  categoryOptions: OnboardingCategoryOption[];
-  handleSelectCategory: (option: OnboardingCategoryOption) => void;
-  handleUnselectCategory: (option: OnboardingCategoryOption) => void;
-  handleDeleteCategory: (option: OnboardingCategoryOption) => void;
+  isLoading: boolean;
+  categoryOptions: Category[];
+  handleActivateCategory: (id: number) => void;
+  handleDeactivateCategory: (id: number) => void;
+  handleDeleteCategory: (id: number) => void;
   handleAddCategory: () => void;
-  canUnselectOrDelete: boolean;
-  canSelectMore: boolean;
+  canDeactivateOrDelete: boolean;
   canCreateCategory: boolean;
   selectedCount: number;
-  maxSelected: number;
+  maxTotal: number;
 }
 
 export interface PillStyleSet {
@@ -130,42 +177,15 @@ export interface PillStyleSet {
 }
 
 export interface CategoryPillProps {
-  category: OnboardingCategoryOption;
+  category: Category;
   index: number;
-  canUnselectOrDelete: boolean;
-  canSelectMore: boolean;
-  onSelect: (option: OnboardingCategoryOption) => void;
-  onUnselect: (option: OnboardingCategoryOption) => void;
-  onDelete: (option: OnboardingCategoryOption) => void;
-}
-
-export interface NewCategoryModalProps<T extends Record<string, any>> {
-  isOpen: boolean;
-  control: Control<T>;
-  name: Path<T>;
-  selectedIcon: CategoryIconName | null;
-  onSelectIcon: (icon: CategoryIconName) => void;
-  handleCloseModal: () => void;
-  handleCreateCategory: () => void | Promise<void>;
-  handleClearCategoryName: () => void;
+  canDeactivateOrDelete: boolean;
+  handleActivateCategory: (id: number) => void;
+  handleDeactivateCategory: (id: number) => void;
+  handleDeleteCategory: (id: number) => void;
 }
 
 export interface User {
   userData: any;
   isAuthenticated: boolean;
-}
-
-export interface TabConfig {
-  name: string;
-  label: string;
-  Icon: LucideIcon;
-}
-
-export interface TabItemProps extends Omit<TabConfig, "name"> {
-  isFocused: boolean;
-  onPress: () => void;
-}
-
-export interface CustomTabBarProps extends BottomTabBarProps {
-  setIsModalOpen: (showModal: boolean) => void;
 }

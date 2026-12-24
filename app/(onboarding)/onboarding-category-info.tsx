@@ -4,40 +4,37 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Button, ButtonText, ButtonSpinner } from "@/components/ui/button";
 import Header from "@/components/common/header";
 import NoInternet from "@/components/common/no-internet";
-import useOnboardingCategoryInfo, {
-  CATEGORY_TYPE_OPTIONS,
-} from "@/hooks/onboarding/use-category-info";
+import useOnboardingCategoryInfo from "@/hooks/onboarding/use-category-info";
 import { useNetInfo } from "@/contexts/net-info-provider";
 import OnboardingCategoryBox from "@/components/onboarding/category-box";
-import NewCategoryModal from "@/components/onboarding/new-category-modal";
+import NewCategoryModal from "@/components/category/category-modal";
+import { CATEGORY_TYPE_OPTIONS } from "@/utils/lib/config-helpers/category";
 
 const OnboardingCategoryInfo = () => {
   const { isConnected } = useNetInfo();
   const {
     control,
+    handleCategorySubmit,
+    isCategoriesLoading,
+    handleCreateCategory,
+    handleDeleteCategory,
+    handleActivateCategory,
+    handleDeactivateCategory,
+    handleResetTitle,
     isSubmitting,
-    categoryType,
-    expenseCategoryOptions,
-    incomeCategoryOptions,
     sortedCategoryOptions,
-    newCategoryModalOpen,
-    setNewCategoryModalOpen,
+    categoryType,
+    isModalOpen,
+    setIsModalOpen,
     selectedIcon,
     setSelectedIcon,
     handleSubmit,
-    handleCategoryTypeSelect,
-    onCreateCategory,
-    handleSelectCategory,
-    handleUnselectCategory,
-    handleDeleteCategory,
+    handleTypeChange,
     handleCloseModal,
-    handleClearCategoryName,
-    onSubmit,
-    canUnselectOrDelete,
-    canSelectMore,
     canCreateCategory,
+    canDeactivateOrDelete,
     selectedCount,
-    maxSelected,
+    maxTotal,
   } = useOnboardingCategoryInfo();
 
   return (
@@ -58,7 +55,7 @@ const OnboardingCategoryInfo = () => {
                     ? "flex-[1.2] bg-primary-600"
                     : "flex-1"
                 } items-center justify-center rounded-full p-3`}
-                onPress={() => handleCategoryTypeSelect(option.value)}
+                onPress={() => handleTypeChange(option.value)}
               >
                 <Text
                   className={`${
@@ -73,23 +70,21 @@ const OnboardingCategoryInfo = () => {
             ))}
           </View>
           <OnboardingCategoryBox
+            isLoading={isCategoriesLoading}
             categoryOptions={sortedCategoryOptions}
-            handleSelectCategory={handleSelectCategory}
-            handleUnselectCategory={handleUnselectCategory}
+            handleActivateCategory={handleActivateCategory}
+            handleDeactivateCategory={handleDeactivateCategory}
             handleDeleteCategory={handleDeleteCategory}
-            handleAddCategory={() => setNewCategoryModalOpen(true)}
-            canUnselectOrDelete={canUnselectOrDelete}
-            canSelectMore={canSelectMore}
+            handleAddCategory={() => setIsModalOpen(true)}
+            canDeactivateOrDelete={canDeactivateOrDelete}
             canCreateCategory={canCreateCategory}
             selectedCount={selectedCount}
-            maxSelected={maxSelected}
+            maxTotal={maxTotal}
           />
         </KeyboardAwareScrollView>
         <View className="flex w-full items-center justify-center">
           <Button
-            onPress={() =>
-              onSubmit(expenseCategoryOptions, incomeCategoryOptions)
-            }
+            onPress={() => handleSubmit()}
             variant="solid"
             size="xl"
             className="w-[75%] rounded-full bg-primary-600"
@@ -103,16 +98,16 @@ const OnboardingCategoryInfo = () => {
         </View>
       </View>
       {!isConnected && <NoInternet />}
-      {newCategoryModalOpen && (
+      {isModalOpen && (
         <NewCategoryModal
           control={control}
-          name="categoryName"
+          name="title"
           selectedIcon={selectedIcon}
           onSelectIcon={setSelectedIcon}
-          isOpen={newCategoryModalOpen}
+          isOpen={isModalOpen}
           handleCloseModal={handleCloseModal}
-          handleCreateCategory={handleSubmit(onCreateCategory)}
-          handleClearCategoryName={handleClearCategoryName}
+          handleCreateCategory={handleCategorySubmit(handleCreateCategory)}
+          handleResetTitle={handleResetTitle}
         />
       )}
     </>

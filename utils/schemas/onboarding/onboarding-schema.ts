@@ -5,7 +5,6 @@ import {
   lastNameSchema,
   currencySchema,
   currentBalanceSchema,
-  categoryNameSchema,
 } from "./form-schema";
 
 const onboardingBasicInfoSchema = z.object({
@@ -24,21 +23,8 @@ const defaultOnboardingBasicInfoValues: OnboardingBasicInfoType = {
   currentBalance: "",
 };
 
-const onboardingCategoryInfoSchema = z.object({
-  categoryName: categoryNameSchema,
-});
-
-type OnboardingCategoryInfoType = z.infer<typeof onboardingCategoryInfoSchema>;
-
-const defaultOnboardingCategoryInfoValues: OnboardingCategoryInfoType = {
-  categoryName: "",
-};
-
 export {
   onboardingBasicInfoSchema,
-  onboardingCategoryInfoSchema,
   OnboardingBasicInfoType,
-  OnboardingCategoryInfoType,
   defaultOnboardingBasicInfoValues,
-  defaultOnboardingCategoryInfoValues,
 };

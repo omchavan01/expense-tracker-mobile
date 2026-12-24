@@ -1,4 +1,4 @@
-export enum TransactionEnum {
+export enum CategoryTypeEnum {
   EXPENSE = "expense",
   INCOME = "income",
 }

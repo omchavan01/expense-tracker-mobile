@@ -12,8 +12,8 @@ import {
 } from "@/components/ui/modal";
 import { Heading } from "@/components/ui/heading";
 import { Button, ButtonText } from "@/components/ui/button";
-import { CATEGORY_TYPE_OPTIONS } from "@/hooks/onboarding/use-category-info";
-import { TransactionEnum } from "@/utils/enum/transaction-enum";
+import { CATEGORY_TYPE_OPTIONS } from "@/utils/lib/config-helpers/category";
+import { CategoryTypeEnum } from "@/utils/enum/category-type-enum";
 
 const AddTransactionModal = ({
   showModal,
@@ -23,8 +23,8 @@ const AddTransactionModal = ({
   setShowModal: (showModal: boolean) => void;
 }) => {
   const insets = useSafeAreaInsets();
-  const [transactionType, setTransactionType] = useState<TransactionEnum>(
-    TransactionEnum.EXPENSE,
+  const [transactionType, setTransactionType] = useState<CategoryTypeEnum>(
+    CategoryTypeEnum.EXPENSE,
   );
 
   return (

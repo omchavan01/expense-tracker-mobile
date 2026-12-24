@@ -54,7 +54,7 @@ const IconTile = ({ name, isSelected, onSelect }: IconTileProps) => (
   </TouchableOpacity>
 );
 
-const NewCategoryModal = <T extends Record<string, any>>({
+const CategoryModal = <T extends Record<string, any>>({
   isOpen,
   control,
   name,
@@ -62,7 +62,7 @@ const NewCategoryModal = <T extends Record<string, any>>({
   onSelectIcon,
   handleCreateCategory,
   handleCloseModal,
-  handleClearCategoryName,
+  handleResetTitle,
 }: NewCategoryModalProps<T>) => {
   const categoryName = useWatch({ control, name });
 
@@ -111,7 +111,7 @@ const NewCategoryModal = <T extends Record<string, any>>({
             isMandatory={false}
             showIcon={!!categoryName.length}
             rightIcon={CloseIcon}
-            onRightIconPress={handleClearCategoryName}
+            onRightIconPress={handleResetTitle}
             inputProps={{
               className: `h-full flex-1 px-4 placeholder:text-typography-500 ${TEXT}`,
             }}
@@ -149,4 +149,4 @@ const NewCategoryModal = <T extends Record<string, any>>({
   );
 };
 
-export default NewCategoryModal;
+export default CategoryModal;
