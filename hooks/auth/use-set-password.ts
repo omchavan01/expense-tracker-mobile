@@ -20,7 +20,7 @@ const useSetPassword = () => {
   }>();
   const router = useRouter();
   const showToast = useShowToast();
-  const { setAuthTokens } = useAuth();
+  const { setAuthTokens, login } = useAuth();
   const { notificationHaptics } = useHaptics();
   const {
     control,
@@ -40,7 +40,7 @@ const useSetPassword = () => {
       });
       notificationHaptics("success");
       await setAuthTokens(data.result.accessToken, data.result.refreshToken);
-
+      await login();
       router.replace({
         pathname: "/(onboarding)",
         params: {

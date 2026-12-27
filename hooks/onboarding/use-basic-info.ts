@@ -10,9 +10,11 @@ import {
   onboardingBasicInfoSchema,
   OnboardingBasicInfoType,
 } from "@/utils/schemas/onboarding/onboarding-schema";
+import { stripAmount, formatAmount } from "@/utils/lib/formatter";
 import { useHaptics } from "@/utils/lib/haptics";
 import { useShowToast } from "@/utils/lib/show-toast";
 import { getErrorMessage } from "@/utils/lib/error-helper";
+import { Currency, CurrencyOption } from "@/utils/lib/types";
 
 const useOnboardingBasicInfo = () => {
   const router = useRouter();
@@ -21,6 +23,7 @@ const useOnboardingBasicInfo = () => {
   const {
     control,
     setValue,
+    getValues,
     handleSubmit,
     formState: { isSubmitting },
   } = useForm<OnboardingBasicInfoType>({
@@ -29,29 +32,14 @@ const useOnboardingBasicInfo = () => {
   });
 
   const currencyCodeValue = useWatch({ control, name: "currencyCode" });
-  const currentBalanceValue = useWatch({ control, name: "currentBalance" });
-
-  const handleCurrentBalanceBlur = useCallback(() => {
-    const formatted = new Intl.NumberFormat("en-IN", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(Number(currentBalanceValue.replace(/,/g, "")));
-    setValue("currentBalance", formatted);
-  }, [currentBalanceValue, setValue]);
-
-  const handleCurrencySelect = useCallback(
-    (value: string) => {
-      setValue("currencyCode", value);
-    },
-    [setValue],
-  );
 
   const getCurrencyDetails = async () => {
     try {
       const { data } = await axiosInstance.get("/metadata/currencies");
-      return data.result.map((item: any) => ({
+      return data.result.map((item: Currency) => ({
         label: item.name,
         value: item.code,
+        locale: item.locale,
       }));
     } catch (error) {
       console.log(error);
@@ -64,6 +52,25 @@ const useOnboardingBasicInfo = () => {
       queryKey: ["currencyOptions"],
       queryFn: getCurrencyDetails,
     });
+
+  const handleCurrentBalanceBlur = useCallback(() => {
+    const balance = Number(stripAmount(getValues("currentBalance")));
+    const currencyCode = getValues("currencyCode");
+
+    const locale = currencyOptions?.find(
+      (option: CurrencyOption) => option.value === currencyCode,
+    )?.locale;
+
+    setValue("currentBalance", formatAmount(balance, locale));
+  }, [getValues, setValue, currencyOptions]);
+
+  const handleCurrencySelect = useCallback(
+    (value: string) => {
+      setValue("currencyCode", value);
+      handleCurrentBalanceBlur();
+    },
+    [setValue, handleCurrentBalanceBlur],
+  );
 
   const onSubmit = async (payload: OnboardingBasicInfoType) => {
     const formattedPayload = {

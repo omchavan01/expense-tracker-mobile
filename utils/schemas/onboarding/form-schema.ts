@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const firstNameSchema = z.string().trim().min(1, {
+const firstNameSchema = z.string().trim().min(2, {
   message: "First name is required",
 });
 
@@ -20,14 +20,6 @@ const currentBalanceSchema = z
   .refine(value => /^\d+(\.\d{1,2})?$/.test(value), {
     message: "Enter a valid amount (max 2 decimal places).",
   });
-
-const categoryNameSchema = z
-  .string()
-  .trim()
-  .min(1, { message: "Category name is required" })
-  .min(3, { message: "Category name must be at least 3 characters" })
-  .max(20, { message: "Category name must be at most 20 characters" })
-  .transform(value => value.replace(/\s+/g, " "));
 
 const today = new Date(
   new Date().getFullYear(),
@@ -55,5 +47,4 @@ export {
   lastNameSchema,
   currencySchema,
   currentBalanceSchema,
-  categoryNameSchema,
 };
