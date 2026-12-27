@@ -124,7 +124,7 @@ const useOnboardingCategoryInfo = () => {
     handleCloseModal,
     canDeactivateOrDelete,
     canCreateCategory,
-    selectedCount,
+    totalCount: currentOptions.length,
     maxTotal: config.maxTotal,
   };
 };

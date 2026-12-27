@@ -73,27 +73,30 @@ export const useCategories = ({
     }
   };
 
-  const handleDeleteCategory = (id: number) => {
+  const handleDeleteCategory = (id: number, showToast: boolean) => {
     const category = categories.find(category => category.id === id);
     if (category && !checkMinActive(category, "delete")) return;
 
-    return runCategoryAction(() =>
-      axiosInstance.delete(`/users/categories/${id}`),
-    );
+    return runCategoryAction({
+      request: () => axiosInstance.delete(`/users/categories/${id}`),
+      isToastShown: showToast,
+    });
   };
 
   const handleActivateCategory = (id: number) =>
-    runCategoryAction(() =>
-      axiosInstance.patch(`/users/categories/${id}/activate`),
-    );
+    runCategoryAction({
+      request: () => axiosInstance.patch(`/users/categories/${id}/activate`),
+      isToastShown: false,
+    });
 
   const handleDeactivateCategory = (id: number) => {
     const category = categories.find(category => category.id === id);
     if (category && !checkMinActive(category, "deactivate")) return;
 
-    return runCategoryAction(() =>
-      axiosInstance.patch(`/users/categories/${id}/deactivate`),
-    );
+    return runCategoryAction({
+      request: () => axiosInstance.patch(`/users/categories/${id}/deactivate`),
+      isToastShown: false,
+    });
   };
 
   const checkMaxTotal = (type: CategoryTypeEnum) => {
@@ -134,10 +137,16 @@ export const useCategories = ({
     return false;
   };
 
-  const runCategoryAction = async (request: () => Promise<AxiosResponse>) => {
+  const runCategoryAction = async ({
+    request,
+    isToastShown = true,
+  }: {
+    request: () => Promise<AxiosResponse>;
+    isToastShown?: boolean;
+  }) => {
     try {
       const { data } = await request();
-      showToast({ title: data.message, type: "success" });
+      if (isToastShown) showToast({ title: data.message, type: "success" });
       queryClient.invalidateQueries({ queryKey: CATEGORIES_QUERY_KEY });
     } catch (error) {
       console.log(getErrorMessage(error), "error");

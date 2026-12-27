@@ -33,7 +33,7 @@ const OnboardingCategoryInfo = () => {
     handleCloseModal,
     canCreateCategory,
     canDeactivateOrDelete,
-    selectedCount,
+    totalCount,
     maxTotal,
   } = useOnboardingCategoryInfo();
 
@@ -78,7 +78,7 @@ const OnboardingCategoryInfo = () => {
             handleAddCategory={() => setIsModalOpen(true)}
             canDeactivateOrDelete={canDeactivateOrDelete}
             canCreateCategory={canCreateCategory}
-            selectedCount={selectedCount}
+            totalCount={totalCount}
             maxTotal={maxTotal}
           />
         </KeyboardAwareScrollView>

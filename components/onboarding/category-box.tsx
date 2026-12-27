@@ -63,7 +63,7 @@ const CategoryPill = ({
         <Text className={`text-base ${textClass}`}>{category.title}</Text>
       </View>
       <TouchableOpacity
-        onPress={() => handleDeleteCategory(category.id)}
+        onPress={() => handleDeleteCategory(category.id, false)}
         hitSlop={8}
         className={!canDelete ? "opacity-60" : ""}
         activeOpacity={0.7}
@@ -87,7 +87,7 @@ const OnboardingCategoryBox = ({
   handleAddCategory,
   canDeactivateOrDelete,
   canCreateCategory,
-  selectedCount,
+  totalCount,
   maxTotal,
 }: OnboardingCategoryBoxProps) => {
   return (
@@ -98,12 +98,12 @@ const OnboardingCategoryBox = ({
         <>
           <View className="mb-6 flex-row items-center justify-between">
             <Text className="text-xl font-bold text-typography-900">
-              {selectedCount}
+              {totalCount}
               <Text className="text-sm font-medium text-typography-500">
                 {` / ${maxTotal}`}
               </Text>
               <Text className="text-sm font-normal text-typography-500">
-                {"  active"}
+                {"  total"}
               </Text>
             </Text>
             <Button

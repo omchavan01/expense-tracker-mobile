@@ -160,11 +160,11 @@ export interface OnboardingCategoryBoxProps {
   categoryOptions: Category[];
   handleActivateCategory: (id: number) => void;
   handleDeactivateCategory: (id: number) => void;
-  handleDeleteCategory: (id: number) => void;
+  handleDeleteCategory: (id: number, showToast: boolean) => void;
   handleAddCategory: () => void;
   canDeactivateOrDelete: boolean;
   canCreateCategory: boolean;
-  selectedCount: number;
+  totalCount: number;
   maxTotal: number;
 }
 
@@ -182,7 +182,7 @@ export interface CategoryPillProps {
   canDeactivateOrDelete: boolean;
   handleActivateCategory: (id: number) => void;
   handleDeactivateCategory: (id: number) => void;
-  handleDeleteCategory: (id: number) => void;
+  handleDeleteCategory: (id: number, showToast: boolean) => void;
 }
 
 export interface User {
